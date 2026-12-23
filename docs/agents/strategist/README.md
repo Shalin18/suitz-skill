@@ -8,7 +8,7 @@ Names what winning looks like, looks for a stronger option nobody has suggested,
 |---|---|
 | Role | Strategist |
 | Nickname | Harvey |
-| Agent name | `firm-strategist` |
+| Agent name | `the-firm:firm-strategist` |
 | Tools | Read, edit and write files, run commands, search the web |
 
 ## What to ask for

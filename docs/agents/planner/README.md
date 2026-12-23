@@ -8,7 +8,7 @@ Orders steps by risk and dependency, cuts those that do not serve the goal, and 
 |---|---|
 | Role | Planner |
 | Nickname | Katrina |
-| Agent name | `firm-planner` |
+| Agent name | `the-firm:firm-planner` |
 | Tools | Read, edit and write files, run commands, search the web |
 
 ## What to ask for

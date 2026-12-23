@@ -8,7 +8,7 @@ Goes for the assumption that would do the most damage if wrong, and proves a wea
 |---|---|
 | Role | Security Reviewer |
 | Nickname | Samantha |
-| Agent name | `firm-security` |
+| Agent name | `the-firm:firm-security` |
 | Tools | Read files, run commands, search the web. It has no file-editing tools |
 
 ## What to ask for

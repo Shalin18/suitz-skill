@@ -8,7 +8,7 @@ Walks through the experience as the person receiving it, says directly what will
 |---|---|
 | Role | UX Adviser |
 | Nickname | Donna |
-| Agent name | `firm-ux` |
+| Agent name | `the-firm:firm-ux` |
 | Tools | Read, edit and write files, run commands, search the web |
 
 ## What to ask for

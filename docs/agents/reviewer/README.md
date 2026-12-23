@@ -8,7 +8,7 @@ Starts with the claims that would do the most damage if wrong, tests them, and r
 |---|---|
 | Role | Reviewer |
 | Nickname | Louis |
-| Agent name | `firm-reviewer` |
+| Agent name | `the-firm:firm-reviewer` |
 | Tools | Read files and run commands. It has no file-editing tools |
 
 ## What to ask for

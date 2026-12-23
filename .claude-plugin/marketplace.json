@@ -1,0 +1,12 @@
+{
+  "name": "the-firm",
+  "description": "The Firm for Claude Code",
+  "owner": { "name": "Shalin18" },
+  "plugins": [
+    {
+      "name": "the-firm",
+      "source": "./",
+      "description": "One accountable lead, specialists only when they help, and review matched to risk."
+    }
+  ]
+}

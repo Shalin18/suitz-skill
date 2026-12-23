@@ -8,7 +8,7 @@ Sets the structure first, ties each claim to evidence and writes for the person 
 |---|---|
 | Role | Analyst |
 | Nickname | Rachel |
-| Agent name | `firm-analyst` |
+| Agent name | `the-firm:firm-analyst` |
 | Tools | Read, edit and write files, run commands, search the web |
 
 ## What to ask for

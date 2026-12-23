@@ -1,4 +1,4 @@
-Firm Skill Licence, version 1.0
+Firm Skill Licence, version 1.1
 
 Copyright (c) 2026 Shalin18. All rights reserved except as stated below.
 
@@ -13,10 +13,11 @@ organisation using it.
 
 2. The only changes you may make
 
-   a. Models: which model each agent uses. This means the Model column of the
-      team table in skills/firm/SKILL.md, and a "model" field in the files in
-      agents/.
-   b. Nicknames: the nickname of any role, wherever it appears in the Skill.
+   a. Models: which model each agent uses.
+   b. Nicknames: the nickname of any role.
+
+   You may change them with the Skill's own settings commands, in its saved
+   settings file, or wherever they appear in your copy of the Skill.
 
 3. What you may not do without written permission from the copyright holder
 
