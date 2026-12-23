@@ -1,0 +1,15 @@
+{
+ "task": "reconcile",
+ "contender": "plain",
+ "run": 1,
+ "passed": 17,
+ "total": 17,
+ "failed": [],
+ "first_s": 252,
+ "final_s": 253,
+ "cost_usd": 0.74,
+ "output_tokens": 22038,
+ "helpers": [],
+ "status": "success",
+ "saw_hidden_tests": false
+}

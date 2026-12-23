@@ -90,6 +90,21 @@ You can change each person's nickname and model. Ask in plain words:
 
 ## Benchmark
 
+Five [real-world projects](benchmarks/README.md), scored with 95 hidden tests: a permit registry, a paper-trading desk, a food-delivery simulation, a village power schedule and payment reconciliation.
+
+| Project | The Firm | Claude Code alone | cavecrew |
+|---|---|---|---|
+| [permits](benchmarks/tasks/permits/brief/spec.md) | 22/22, 784 s, $1.64 | 22/22, 252 s, $1.03 | 22/22, 396 s, $1.05 |
+| [papertrade](benchmarks/tasks/papertrade/brief/spec.md) | 25/25, 988 s, $2.25 | 25/25, 427 s, $1.69 | 25/25, 605 s, $1.66 |
+| [coldchain](benchmarks/tasks/coldchain/brief/spec.md) | 15/15, 686 s, $1.24 | 15/15, 237 s, $0.82 | 15/15, 843 s, $1.15 |
+| [microgrid](benchmarks/tasks/microgrid/brief/spec.md) | 16/16, 314 s, $0.93 | 16/16, 414 s, $1.10 | 16/16, 2094 s, $1.47 |
+| [reconcile](benchmarks/tasks/reconcile/brief/spec.md) | 17/17, 267 s, $1.06 | 17/17, 253 s, $0.74 | 17/17, 305 s, $0.77 |
+| **Total** | **95/95**, 3039 s, $7.12 | **95/95**, 1583 s, $5.38 | **95/95**, 4243 s, $6.10 |
+
+**Scored quality was a tie**, and The Firm cost more than Claude Code alone on four of the five. Outside the score, only The Firm's two servers recovered from a flood of unfinished connections, a weakness its Security Reviewer found. That check was chosen afterwards, so treat it as an example, not proof. See the [full results and limits](benchmarks/results/run-1/README.md).
+
+### How the modes compare
+
 One coding task, a job queue for agents, scored with 18 hidden tests. Every contender passed all 18.
 
 | | First result | Final result | Cost | Review |

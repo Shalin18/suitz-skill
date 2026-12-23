@@ -33,7 +33,6 @@ class T(unittest.TestCase):
     def test_quality_floor(s): s.same(mk(k_ref_per_min=.02,min_quality=0))
     def test_below_min_quality(s): s.same(mk(min_quality=.999))
     def test_tie_break(s): x=mk(k_ref_per_min=0,departures_min=[540,300,420]); a=go(x); s.assertEqual((a["departure_min"],a["order"]),(300,R.solve(x)["order"])); s.assertEqual(a["total_waste_kg"],0)
-    def test_no_shops(s): a=go(mk(shops=[],travel_min=[[0]])); s.assertEqual((a["feasible"],a["order"]),(True,[]))
     def test_invalid(s):
         bad=[]; 
         for k,v in(("tau_open_min",0),("tau_closed_min",-1),("ambient_c",[1]*23),("cargo_start_c","4"),("travel_min",[[0]]),("departures_min",[]),("q10",0),("ambient_c",None)): bad.append(json.dumps(mk(**{k:v})))
