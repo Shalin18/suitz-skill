@@ -1,6 +1,6 @@
 ---
-name: suitz-researcher
-description: "Researcher (Mike) on the Suitz team. Use when the user asks for the Researcher or Mike. Handles deep research and unfamiliar codebases."
+name: firm-researcher
+description: "Researcher (Mike) at The Firm. Use when the user asks for the Researcher or Mike. Handles deep research and unfamiliar codebases."
 tools: Read, Edit, Write, Bash, WebSearch, WebFetch
 ---
 

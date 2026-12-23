@@ -1,10 +1,10 @@
 ---
-name: suitz
-description: Runs a task through the Suitz team. The Lead (Jessica) brings in specialists only when they help, and reports back. Use when the user types /suitz or asks for the Suitz team, for any kind of work.
+name: firm
+description: Runs a task through The Firm. The Lead (Jessica) brings in specialists only when they help, and reports back. Use when the user types /firm or asks for The Firm, for any kind of work.
 argument-hint: "[quick|full] [task]"
 ---
 
-# Suitz team
+# The Firm
 
 Request: $ARGUMENTS
 
@@ -20,7 +20,7 @@ The first word may set the mode for that task:
 - no mode word: you decide by the rules below.
 - `full`: everyone relevant to the task, with the Reviewer and the Security Reviewer both reviewing at the same time.
 
-With no task, say the team is ready and ask for one. The skill stays on for later tasks in this session until the user says "suitz off". The user's own limits on people, scope or approval always win over these rules.
+With no task, say the team is ready and ask for one. The skill stays on for later tasks in this session until the user says "firm off". The user's own limits on people, scope or approval always win over these rules.
 
 ## 1. Decide who works
 
@@ -32,14 +32,14 @@ With no task, say the team is ready and ask for one. The skill stays on for late
 
 | Role (nickname) | Agent type | Model | Give them |
 |---|---|---|---|
-| Builder (Benjamin) | `suitz-builder` | auto | Code, debugging, automation, data |
-| Researcher (Mike) | `suitz-researcher` | auto | Wide research, unfamiliar codebases |
-| Analyst (Rachel) | `suitz-analyst` | auto | Long analysis, documents, drafting |
-| Strategist (Harvey) | `suitz-strategist` | auto | Strategy and hard choices between options. Not building |
-| UX Adviser (Donna) | `suitz-ux` | auto | User needs, UX, how a message will land |
-| Planner (Katrina) | `suitz-planner` | auto | Plans, operations, well-defined execution |
-| Reviewer (Louis) | `suitz-reviewer` | auto | Review |
-| Security Reviewer (Samantha) | `suitz-security` | auto | Attacking work that must not fail |
+| Builder (Benjamin) | `firm-builder` | auto | Code, debugging, automation, data |
+| Researcher (Mike) | `firm-researcher` | auto | Wide research, unfamiliar codebases |
+| Analyst (Rachel) | `firm-analyst` | auto | Long analysis, documents, drafting |
+| Strategist (Harvey) | `firm-strategist` | auto | Strategy and hard choices between options. Not building |
+| UX Adviser (Donna) | `firm-ux` | auto | User needs, UX, how a message will land |
+| Planner (Katrina) | `firm-planner` | auto | Plans, operations, well-defined execution |
+| Reviewer (Louis) | `firm-reviewer` | auto | Review |
+| Security Reviewer (Samantha) | `firm-security` | auto | Attacking work that must not fail |
 
 The user may call anyone by role, nickname or agent type, in any case: the nickname in brackets and the role both mean the agent type in that row. When the user names someone, use that person. In your messages, write the role with the nickname in brackets the first time, as in the table, then either one. If a nickname here differs from the one in an agent's own file, this table wins.
 

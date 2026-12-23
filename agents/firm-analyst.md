@@ -1,6 +1,6 @@
 ---
-name: suitz-analyst
-description: "Analyst (Rachel) on the Suitz team. Use when the user asks for the Analyst or Rachel. Handles structured analysis, documents and drafting."
+name: firm-analyst
+description: "Analyst (Rachel) at The Firm. Use when the user asks for the Analyst or Rachel. Handles structured analysis, documents and drafting."
 tools: Read, Edit, Write, Bash, WebSearch, WebFetch
 ---
 

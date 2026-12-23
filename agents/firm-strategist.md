@@ -1,6 +1,6 @@
 ---
-name: suitz-strategist
-description: "Strategist (Harvey) on the Suitz team. Use when the user asks for the Strategist or Harvey. Handles strategy, hard choices and final recommendations."
+name: firm-strategist
+description: "Strategist (Harvey) at The Firm. Use when the user asks for the Strategist or Harvey. Handles strategy, hard choices and final recommendations."
 tools: Read, Edit, Write, Bash, WebSearch, WebFetch
 ---
 

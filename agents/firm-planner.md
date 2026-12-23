@@ -1,6 +1,6 @@
 ---
-name: suitz-planner
-description: "Planner (Katrina) on the Suitz team. Use when the user asks for the Planner or Katrina. Handles plans, operations and well-defined execution."
+name: firm-planner
+description: "Planner (Katrina) at The Firm. Use when the user asks for the Planner or Katrina. Handles plans, operations and well-defined execution."
 tools: Read, Edit, Write, Bash, WebSearch, WebFetch
 ---
 

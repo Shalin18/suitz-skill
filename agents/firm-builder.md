@@ -1,6 +1,6 @@
 ---
-name: suitz-builder
-description: "Builder (Benjamin) on the Suitz team. Use when the user asks for the Builder or Benjamin. Handles code, debugging, automation and data."
+name: firm-builder
+description: "Builder (Benjamin) at The Firm. Use when the user asks for the Builder or Benjamin. Handles code, debugging, automation and data."
 tools: Read, Edit, Write, Bash, WebSearch, WebFetch
 ---
 
