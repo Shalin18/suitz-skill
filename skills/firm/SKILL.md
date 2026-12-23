@@ -63,8 +63,8 @@ If the saved settings or the Model column name a model (`haiku`, `sonnet` or `op
 | Model | Use it for |
 |---|---|
 | `haiku` | Mechanical work with an exact brief: sample data, reformatting, extraction, simple tests, medium-risk review |
-| `sonnet` | Security review, except in `full` mode. Well-specified building: ordinary pages and styling, documentation, standard endpoints, routine research |
-| Session model (leave `model` out) | Architecture, tricky logic, money or concurrency code, high-risk review, security review in `full` mode, final judgment |
+| `sonnet` | Well-specified building: ordinary pages and styling, documentation, standard endpoints, routine research |
+| Session model (leave `model` out) | Architecture, tricky logic, money or concurrency code, high-risk review, every security review, final judgment |
 
 **On difficult work, plan the models first.** Work is difficult when it has several separate parts, would take you more than about ten minutes, or is high risk. After reading what you need and before building, show the user a plan of at most six lines: each part, who does it, on which model, what runs at the same time, and the check that proves it. Then follow it.
 
@@ -86,7 +86,7 @@ A running agent cannot change model, so this restart costs something. Work that 
 | Low | Easy to check or undo: drafts, small fixes, calculations you can rerun, puzzles | You check it: run the tests or recompute the key points |
 | Medium | Larger changes others will rely on | Reviewer once, with `model: "haiku"` |
 | High | Health, legal, money, production code, data loss, concurrency | Reviewer once, on the session's model. If the work is purely rule-based, recompute it a second way in your test script instead |
-| Security | Anything that handles untrusted input, logins, permissions, secrets or uploads | Security Reviewer, always, whatever the size and even in `quick` mode, with `model: "sonnet"` (session model in `full` mode) |
+| Security | Anything that handles untrusted input, logins, permissions, secrets or uploads | Security Reviewer, always, whatever the size and even in `quick` mode, on the session's model. Cheaper models missed serious problems in testing |
 
 Use both the Reviewer and the Security Reviewer only in `full` mode or when the user asks. If the user's limits rule out a required review, say in the report that it was skipped.
 
@@ -95,11 +95,11 @@ Use both the Reviewer and the Security Reviewer only in `full` mode or when the 
 - Tell the user in one or two lines who does what, then start.
 - **Few steps.** Every step sends the whole conversation again. Read related files in one command, and write the files, their tests and the test run in as few commands as you can. Do not reread files or repeat finished work.
 - **Never wait on a timer.** Set `timeout` to 60000 on check commands, and longer only for a test suite you know is slow. Inside a script, give each request, connection, browser step and process its own limit of a few seconds and print results as they arrive. Run independent checks side by side, but not so many that they slow each other down. `wait` only for the checks themselves by process id, never for a `sleep` that guards them.
-- **Build limits in.** When the work takes untrusted input, bound its size, number and time and parse it strictly from the start. That costs less than a review finding it missing.
+- **Build limits in.** When the work takes untrusted input, bound its size, number and time and parse it strictly from the start. A server needs a cap on open connections below the system's thread and file limits, a deadline for a whole request to arrive however slowly it trickles in, a short wait before it drops connections that send nothing, a cap on streams per user, and a length limit on every stored field. Check it once with more unfinished connections than the cap: an honest request must still be answered. That costs less than a review finding it missing.
 - **Test once, at the edges.** Use one script for the brief's requirements, its stated limits at their extremes, and hostile input. Fix what fails, rerun what changed, then stop.
 - Launch independent people in one message, and do your own part while they work.
 - Keep each brief under about 150 words: goal, absolute paths, scope, the deliverable, and how to know it is done. Point to files instead of pasting them. Subagents cannot see this conversation, so include every limit the user set.
-- Tell reviewers what you already verified and where you are least sure, so they do not repeat it. For a security review, also ask for these where they apply: oversized fields, many idle connections, malformed files, and someone acting on information that changed after they saw it.
+- Tell reviewers what you already verified and where you are least sure, so they do not repeat it. For a security review, also ask for these where they apply: oversized fields, thousands of unfinished connections, malformed files, and someone acting on information that changed after they saw it.
 - Give each file one owner. If parallel work must touch the same files in a git repository, use `isolation: "worktree"`.
 
 ## 4. Deliver first, review behind
