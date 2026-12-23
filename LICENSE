@@ -1,0 +1,48 @@
+Suitz Skill Licence, version 1.0
+
+Copyright (c) 2026 Shalin18. All rights reserved except as stated below.
+
+"The Skill" means all the files in this repository. "You" means the person or
+organisation using it.
+
+1. What you may do
+
+   a. Install and use the Skill, free of charge, for personal or work purposes.
+   b. Make the copies you need for that use and for backup.
+   c. Change the settings listed in section 2 in your own copies.
+
+2. The only changes you may make
+
+   a. Models: which model each agent uses. This means the Model column of the
+      team table in skills/suitz/SKILL.md, and a "model" field in the files in
+      agents/.
+   b. Nicknames: the nickname of any role, wherever it appears in the Skill.
+
+3. What you may not do without written permission from the copyright holder
+
+   a. Change anything else in the Skill, including its rules, roles, modes,
+      review steps, approval limits, instructions and this licence.
+   b. Publish, distribute, sell, rent or sublicense the Skill, or a changed
+      version of it. You may share a link to the original repository.
+   c. Remove or change the copyright notice, or present the Skill as your own.
+
+4. Your work
+
+   This licence makes no claim over anything you create by using the Skill.
+
+5. GitHub and the law
+
+   Nothing here limits the rights that GitHub's Terms of Service give to its
+   users, such as viewing and forking a public repository on GitHub, or any
+   right that the law does not allow a licence to limit.
+
+6. Ending
+
+   Your permission ends if you break this licence. You must then stop using the
+   Skill and delete your copies.
+
+7. No warranty
+
+   THE SKILL IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED. AS FAR AS THE LAW ALLOWS, THE COPYRIGHT HOLDER IS NOT LIABLE FOR ANY
+   CLAIM, DAMAGE OR OTHER LIABILITY ARISING FROM THE SKILL OR ITS USE.
