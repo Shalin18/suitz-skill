@@ -272,12 +272,13 @@ def on_stop(event):
     seconds = int(time.time() - since)
     team = f"Lead ({nickname('lead', settings)}) on {lead or 'the session model'}" + "".join(", " + p for p in people)
     asked = state.get("asked", 0)
-    print(json.dumps({"systemMessage": "\n".join([
+    print(json.dumps({"systemMessage": " | ".join([
         "The Firm receipt" + (" (NOT FINAL: review or other work is still running)" if running else ""),
-        f"Team: {team}",
-        f"Time: {seconds // 60} min {seconds % 60} s | Tokens: {total['output_tokens']:,} written, "
-        f"{total['input_tokens'] + total['cache_creation_input_tokens']:,} read new, {total['cache_read_input_tokens']:,} reused",
-        f"Approval prompts: {asked}"])}, ensure_ascii=False))
+        team,
+        f"{seconds // 60} min {seconds % 60} s",
+        f"tokens: {total['output_tokens']:,} written, {total['input_tokens'] + total['cache_creation_input_tokens']:,} read new, "
+        f"{total['cache_read_input_tokens']:,} reused",
+        f"approval prompts: {asked}"])}, ensure_ascii=False))
 
 
 def main():

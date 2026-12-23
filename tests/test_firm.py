@@ -325,7 +325,7 @@ class Hooks(unittest.TestCase):
         text = json.loads(self.hook("stop", transcript_path=log, background_tasks=[]))["systemMessage"]
         self.assertIn("Lead (Jessica) on Opus, Reviewer (Louis) on Haiku", text)
         self.assertIn("100 written, 33 read new, 300 reused", text)
-        self.assertIn("Approval prompts: 1", text)
+        self.assertIn("approval prompts: 1", text)
         self.assertNotIn("NOT FINAL", text)
         self.assertIn("NOT FINAL", self.hook("stop", transcript_path=log, background_tasks=[{"type": "subagent"}]))
 
