@@ -255,7 +255,7 @@ def over_budget(event):
         return {}
     facts = f"{written:,} of {limit:,} tokens and {spent:.1f} of {minutes:g} minutes used"
     if used >= 1.3:
-        return {"permissionDecision": "deny", "permissionDecisionReason": f"Budget passed ({facts}). Do not run anything else: {HANDOVER}"}
+        return {"permissionDecision": "deny", "permissionDecisionReason": f"Budget passed ({facts}). This command did NOT run, so nothing in it was written or done. Do not run anything else: {HANDOVER}"}
     marker = os.path.join(DATA, "sessions", name + ".budget")
     if os.path.exists(marker) and os.path.getmtime(marker) >= began:
         return {}

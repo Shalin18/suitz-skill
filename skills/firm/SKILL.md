@@ -75,7 +75,7 @@ If the saved settings or the Model column name a model (`haiku`, `sonnet` or `op
 
 Skip the plan for everything else.
 
-**Same person, stronger model.** The plugin stops anyone on `haiku` or `sonnet` who goes well over budget, and they reply with a HANDOVER. Start the same agent type again with `model: "opus"`. Its brief is the original one, the handover, and the line "Continue from these files. Do not start again." Do the same when a cheaper model's work fails its check, unless you can fix it at once yourself. Tell the user in one line that you switched and why. Switch once per job, and never replace a model the user has set. Otherwise never choose a model that costs more than the session's unless the user asks.
+**Same person, stronger model.** The plugin stops anyone on `haiku` or `sonnet` who goes well over budget, and they reply with a HANDOVER. Start the same agent type again with `model: "opus"`. Its brief is the original one, the handover, and the line "Check that these files exist, then continue from them. Do not start again." Do the same when a cheaper model's work fails its check, unless you can fix it at once yourself. Tell the user in one line that you switched and why. Switch once per job, and never replace a model the user has set. Otherwise never choose a model that costs more than the session's unless the user asks.
 
 A running agent cannot change model, so this restart costs something. Work that is on budget stays where it is.
 
