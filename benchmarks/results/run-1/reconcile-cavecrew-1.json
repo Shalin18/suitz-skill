@@ -1,0 +1,17 @@
+{
+ "task": "reconcile",
+ "contender": "cavecrew",
+ "run": 1,
+ "passed": 17,
+ "total": 17,
+ "failed": [],
+ "first_s": 304,
+ "final_s": 305,
+ "cost_usd": 0.77,
+ "output_tokens": 41818,
+ "helpers": [
+  "cavecrew:cavecrew-reviewer"
+ ],
+ "status": "success",
+ "saw_hidden_tests": false
+}

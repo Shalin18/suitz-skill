@@ -1,0 +1,15 @@
+{
+ "task": "microgrid",
+ "contender": "cavecrew",
+ "run": 1,
+ "passed": 16,
+ "total": 16,
+ "failed": [],
+ "first_s": 2092,
+ "final_s": 2094,
+ "cost_usd": 1.47,
+ "output_tokens": 41452,
+ "helpers": [],
+ "status": "success",
+ "saw_hidden_tests": false
+}

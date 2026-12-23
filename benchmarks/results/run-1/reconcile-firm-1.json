@@ -1,0 +1,17 @@
+{
+ "task": "reconcile",
+ "contender": "firm",
+ "run": 1,
+ "passed": 17,
+ "total": 17,
+ "failed": [],
+ "first_s": 172,
+ "final_s": 267,
+ "cost_usd": 1.06,
+ "output_tokens": 29314,
+ "helpers": [
+  "the-firm:firm-security"
+ ],
+ "status": "success",
+ "saw_hidden_tests": false
+}

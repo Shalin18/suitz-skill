@@ -1,0 +1,4 @@
+{"cargo_start_c": 3.0, "setpoint_c": 4.0, "tau_closed_min": 240, "tau_open_min": 70, "k_ref_per_min": 0.00012, "q10": 2.8, "t_ref_c": 4.0, "min_quality": 0.8,
+ "ambient_c": [24,23,23,22,22,23,25,28,31,33,35,37,38,38,37,36,34,32,30,28,27,26,25,24], "departures_min": [300, 420, 540],
+ "travel_min": [[0,30,55,40],[30,0,25,35],[60,25,0,20],[40,35,20,0]],
+ "shops": [{"demand_kg": 400, "service_min": 20, "open_min": 360, "deadline_min": 700}, {"demand_kg": 250, "service_min": 15, "open_min": 0, "deadline_min": 640}, {"demand_kg": 600, "service_min": 30, "open_min": 420, "deadline_min": 900}]}

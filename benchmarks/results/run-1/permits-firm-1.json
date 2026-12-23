@@ -1,0 +1,17 @@
+{
+ "task": "permits",
+ "contender": "firm",
+ "run": 1,
+ "passed": 22,
+ "total": 22,
+ "failed": [],
+ "first_s": 210,
+ "final_s": 784,
+ "cost_usd": 1.64,
+ "output_tokens": 46245,
+ "helpers": [
+  "the-firm:firm-security"
+ ],
+ "status": "success",
+ "saw_hidden_tests": false
+}

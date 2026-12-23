@@ -1,0 +1,4 @@
+bank_ref,date,currency,amount,text
+TX-1,2026-02-27,EUR,"1.246,00",Payment inv 42
+TX-2,2026-03-02,USD,"12 400,50",INV#51 thank you
+TX-3,2026-03-05,EUR,900,"invoices INV43, ref 7781"

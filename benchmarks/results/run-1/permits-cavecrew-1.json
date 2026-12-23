@@ -1,0 +1,17 @@
+{
+ "task": "permits",
+ "contender": "cavecrew",
+ "run": 1,
+ "passed": 22,
+ "total": 22,
+ "failed": [],
+ "first_s": 395,
+ "final_s": 396,
+ "cost_usd": 1.05,
+ "output_tokens": 64213,
+ "helpers": [
+  "cavecrew:cavecrew-reviewer"
+ ],
+ "status": "success",
+ "saw_hidden_tests": false
+}
