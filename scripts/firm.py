@@ -187,6 +187,10 @@ def on_pre(event):
     state = load_state(session)
     if state is None and not str(event.get("agent_type") or "").startswith("the-firm:"):
         return
+    over = over_budget(event)
+    if "permissionDecision" in over:
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", **over}}))
+        return
     if tool == "Bash" and is_settings_command(str(data.get("command") or "")):
         return
     if hasattr(signal, "alarm"):
@@ -197,13 +201,68 @@ def on_pre(event):
         reason = "run a command it could not fully read"
     if hasattr(signal, "alarm"):
         signal.alarm(0)
+    answer = dict(over)
     if reason:
         if state is not None:
             state["asked"] = state.get("asked", 0) + 1
             write_json(state_path(session), state)
-        print(json.dumps({"hookSpecificOutput": {
-            "hookEventName": "PreToolUse", "permissionDecision": "ask",
-            "permissionDecisionReason": f"The Firm needs your approval to {reason}."}}))
+        answer.update(permissionDecision="ask", permissionDecisionReason=f"The Firm needs your approval to {reason}.")
+    if answer:
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", **answer}}))
+
+
+# ---- budget for cheaper models ----
+
+BUDGETS = {"reviewer": (12000, 4), "security": (12000, 4)}  # tokens written, minutes
+DEFAULT_BUDGET = (25000, 8)
+HANDOVER = ("reply now with HANDOVER, then: what is finished, the files it is in, what is left, what you tried that failed, "
+            "and anything still running or not cleaned up. The Lead will continue your work on a stronger model.")
+
+
+def over_budget(event):
+    """Stop a team member on Haiku or Sonnet that overruns, so the Lead can continue the work on Opus."""
+    kind, agent = str(event.get("agent_type") or ""), re.sub(r"[^\w-]", "", str(event.get("agent_id") or ""))
+    role = kind.replace("the-firm:firm-", "")
+    if not agent or role == kind or role not in ROLES or load_settings().get(role, {}).get("model", "auto") != "auto":
+        return {}  # a model the user chose is never switched
+    name = agent if agent.startswith("agent-") else "agent-" + agent
+    tokens, began, model, brief = {}, None, "", ""
+    try:
+        with open(os.path.join(str(event.get("transcript_path") or "")[:-6], "subagents", name + ".jsonl"), encoding="utf-8") as f:
+            for line in f:
+                try:
+                    entry = json.loads(line)
+                    message = entry.get("message") or {}
+                    if entry.get("type") == "user" and isinstance(message.get("content"), str) and not entry.get("isMeta"):
+                        began = datetime.fromisoformat(entry["timestamp"].replace("Z", "+00:00")).timestamp()
+                        tokens, brief = {}, message["content"]  # a new or resumed job gets a fresh budget
+                    elif entry.get("type") == "assistant" and message.get("usage"):
+                        tokens[message.get("id")] = int(message["usage"].get("output_tokens") or 0)
+                        model = message.get("model") or model
+                except (ValueError, KeyError, AttributeError, TypeError):
+                    continue
+    except OSError:
+        return {}
+    if began is None or not re.search("haiku|sonnet", model):
+        return {}
+    limit, minutes = BUDGETS.get(role, DEFAULT_BUDGET)
+    given = re.search(r"^\W*Budget:\W*([\d,]+) tokens, (\d+(?:\.\d+)?) minutes?", brief, re.M | re.I)
+    if given:
+        limit, minutes = int(given[1].replace(",", "") or 0) or limit, float(given[2]) or minutes
+    written, spent = sum(tokens.values()), (time.time() - began) / 60
+    used = max(written / limit, spent / minutes)
+    if used < 1:
+        return {}
+    facts = f"{written:,} of {limit:,} tokens and {spent:.1f} of {minutes:g} minutes used"
+    if used >= 1.3:
+        return {"permissionDecision": "deny", "permissionDecisionReason": f"Budget passed ({facts}). Do not run anything else: {HANDOVER}"}
+    marker = os.path.join(DATA, "sessions", name + ".budget")
+    if os.path.exists(marker) and os.path.getmtime(marker) >= began:
+        return {}
+    os.makedirs(os.path.dirname(marker), exist_ok=True)
+    with open(marker, "w", encoding="utf-8"):
+        pass
+    return {"additionalContext": f"Budget reached ({facts}). If one or two more calls will finish the job, finish it. If not, {HANDOVER}"}
 
 
 def is_settings_command(command):

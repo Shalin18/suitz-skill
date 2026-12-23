@@ -330,5 +330,56 @@ class Hooks(unittest.TestCase):
         self.assertIn("NOT FINAL", self.hook("stop", transcript_path=log, background_tasks=[{"type": "subagent"}]))
 
 
+class Budget(unittest.TestCase):
+    """A team member on a cheaper model is stopped when it overruns. Everyone else is left alone."""
+
+    def call(self, model="claude-sonnet-5-6", tokens=100, age=10, brief="Do it", role="security", command="ls", settings=None, folder=None):
+        from datetime import datetime, timedelta, timezone
+        folder = folder or tempfile.mkdtemp()
+        os.makedirs(os.path.join(folder, "s", "subagents"), exist_ok=True)
+        os.makedirs(os.path.join(folder, "home"), exist_ok=True)
+        with open(os.path.join(folder, "home", "settings.json"), "w") as f:
+            json.dump(settings or {}, f)
+        start = datetime.now(timezone.utc) - timedelta(seconds=age)
+        stamp = start.isoformat().replace("+00:00", "Z")
+        rows = [{"type": "user", "timestamp": stamp, "message": {"content": brief}}]
+        rows += [{"type": "assistant", "timestamp": stamp, "message": {"id": "a", "model": model, "usage": {"output_tokens": tokens}}}] * 2
+        with open(os.path.join(folder, "s", "subagents", "agent-x1.jsonl"), "w") as f:
+            f.write("\n".join(map(json.dumps, rows)))
+        event = {"session_id": "s", "transcript_path": os.path.join(folder, "s.jsonl"), "agent_id": "x1", "agent_type": f"the-firm:firm-{role}",
+                 "tool_name": "Bash", "tool_input": {"command": command}, "cwd": folder}
+        done = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "firm.py"), "pre"], input=json.dumps(event), capture_output=True, text=True,
+                              env={**os.environ, "THE_FIRM_HOME": os.path.join(folder, "home"), "CLAUDE_PLUGIN_DATA": os.path.join(folder, "data")})
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return json.loads(done.stdout)["hookSpecificOutput"] if done.stdout.strip() else {}
+
+    def test_within_budget_is_silent(self):
+        self.assertEqual(self.call(), {})
+
+    def test_warns_once_then_stops(self):
+        folder = tempfile.mkdtemp()
+        first = self.call(tokens=12500, folder=folder)
+        self.assertIn("HANDOVER", first["additionalContext"])
+        self.assertNotIn("permissionDecision", first)
+        self.assertEqual(self.call(tokens=12600, folder=folder), {})
+        self.assertEqual(self.call(tokens=16000, folder=folder)["permissionDecision"], "deny")
+
+    def test_time_counts_too(self):
+        self.assertEqual(self.call(age=400)["permissionDecision"], "deny")
+
+    def test_the_brief_sets_the_budget(self):
+        self.assertEqual(self.call(tokens=2000, brief="Do it.\nBudget: 1,000 tokens, 2 minutes")["permissionDecision"], "deny")
+        self.assertEqual(self.call(tokens=16000, brief="Budget: 40000 tokens, 9 minutes"), {})
+
+    def test_strong_or_chosen_models_are_never_stopped(self):
+        self.assertEqual(self.call(model="claude-opus-5-6", tokens=90000), {})
+        self.assertEqual(self.call(tokens=90000, settings={"security": {"model": "sonnet"}}), {})
+
+    def test_approval_still_comes_first(self):
+        both = self.call(tokens=12500, command="git push")
+        self.assertEqual(both["permissionDecision"], "ask")
+        self.assertIn("HANDOVER", both["additionalContext"])
+
+
 if __name__ == "__main__":
     unittest.main()

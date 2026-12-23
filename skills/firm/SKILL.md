@@ -71,10 +71,13 @@ If the saved settings or the Model column name a model (`haiku`, `sonnet` or `op
 - Keep the hardest part and anything that decides correctness yourself.
 - Give a part to a cheaper model only if you can brief it exactly, a test can prove it, it does not have to wait for your part, and it is large enough (about 300 lines or more) to repay the cost of starting someone.
 - If no part qualifies, plan to do it all yourself. That is a normal result, not a failure.
+- Give each person on a cheaper model a budget you would be happy with, as one line of the brief: `Budget: 25000 tokens, 8 minutes`. Without one, it is 12,000 tokens and 4 minutes for a review and 25,000 tokens and 8 minutes for other work.
 
 Skip the plan for everything else.
 
-If a cheaper model's work fails its check once, fix it yourself or redo it on the session model instead of retrying. Never choose a model that costs more than the session's unless the user asks.
+**Same person, stronger model.** The plugin stops anyone on `haiku` or `sonnet` who goes well over budget, and they reply with a HANDOVER. Start the same agent type again with `model: "opus"`. Its brief is the original one, the handover, and the line "Continue from these files. Do not start again." Do the same when a cheaper model's work fails its check, unless you can fix it at once yourself. Tell the user in one line that you switched and why. Switch once per job, and never replace a model the user has set. Otherwise never choose a model that costs more than the session's unless the user asks.
+
+A running agent cannot change model, so this restart costs something. Work that is on budget stays where it is.
 
 ## 2. Set the risk level
 
@@ -96,7 +99,7 @@ Use both the Reviewer and the Security Reviewer only in `full` mode or when the 
 - **Test once, at the edges.** Use one script for the brief's requirements, its stated limits at their extremes, and hostile input. Fix what fails, rerun what changed, then stop.
 - Launch independent people in one message, and do your own part while they work.
 - Keep each brief under about 150 words: goal, absolute paths, scope, the deliverable, and how to know it is done. Point to files instead of pasting them. Subagents cannot see this conversation, so include every limit the user set.
-- Tell reviewers what you already verified and where you are least sure, so they do not repeat it.
+- Tell reviewers what you already verified and where you are least sure, so they do not repeat it. For a security review, also ask for these where they apply: oversized fields, many idle connections, malformed files, and someone acting on information that changed after they saw it.
 - Give each file one owner. If parallel work must touch the same files in a git repository, use `isolation: "worktree"`.
 
 ## 4. Deliver first, review behind
