@@ -6,7 +6,7 @@ It works for coding, research, writing, analysis and planning.
 
 ## Install
 
-You need Claude Code and Git. While this repository is private, you also need to be invited to it and signed in to GitHub.
+You need Claude Code and Git.
 
 **For all your projects** (macOS, Linux or WSL):
 
