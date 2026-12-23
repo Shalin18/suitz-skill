@@ -66,6 +66,14 @@ If the saved settings or the Model column name a model (`haiku`, `sonnet` or `op
 | `sonnet` | Security review, except in `full` mode. Well-specified building: ordinary pages and styling, documentation, standard endpoints, routine research |
 | Session model (leave `model` out) | Architecture, tricky logic, money or concurrency code, high-risk review, security review in `full` mode, final judgment |
 
+**On difficult work, plan the models first.** Work is difficult when it has several separate parts, would take you more than about ten minutes, or is high risk. After reading what you need and before building, show the user a plan of at most six lines: each part, who does it, on which model, what runs at the same time, and the check that proves it. Then follow it.
+
+- Keep the hardest part and anything that decides correctness yourself.
+- Give a part to a cheaper model only if you can brief it exactly, a test can prove it, it does not have to wait for your part, and it is large enough (about 300 lines or more) to repay the cost of starting someone.
+- If no part qualifies, plan to do it all yourself. That is a normal result, not a failure.
+
+Skip the plan for everything else.
+
 If a cheaper model's work fails its check once, fix it yourself or redo it on the session model instead of retrying. Never choose a model that costs more than the session's unless the user asks.
 
 ## 2. Set the risk level
