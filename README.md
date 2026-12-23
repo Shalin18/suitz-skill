@@ -6,31 +6,15 @@ It works for coding, research, writing, analysis and planning.
 
 ## Install
 
-You need Claude Code and Git.
+You need Claude Code 2.1.275 or later, and Python 3.8 or later as `python3`. In Claude Code, run:
 
-**For all your projects** (macOS, Linux or WSL):
-
-```bash
-git clone https://github.com/Shalin18/the-firm.git
-cd the-firm
-mkdir -p ~/.claude/skills/firm ~/.claude/agents
-cp skills/firm/SKILL.md ~/.claude/skills/firm/
-cp agents/firm-*.md ~/.claude/agents/
+```text
+/plugin install the-firm --marketplace Shalin18/the-firm
 ```
 
-**For one project only:** copy the same files into `.claude/skills/firm/` and `.claude/agents/` inside that project.
+Start a new session, then type `/firm` and your task. If another skill uses that name, type `/the-firm:firm`.
 
-Both options replace any existing files with the same names. Start a new Claude Code session afterwards, then type `/firm`.
-
-**Update:** run `git pull` in the `the-firm` folder, then repeat the `mkdir` and `cp` commands.
-
-**Uninstall:**
-
-```bash
-rm ~/.claude/skills/firm/SKILL.md
-rmdir ~/.claude/skills/firm
-rm ~/.claude/agents/firm-{builder,researcher,analyst,strategist,ux,planner,reviewer,security}.md
-```
+To update, run `claude plugin marketplace update the-firm`, then `claude plugin update the-firm@the-firm` in your terminal. To uninstall, run `claude plugin uninstall the-firm@the-firm`. Your saved settings stay in `~/.claude/the-firm/` until you delete that folder.
 
 ## Use
 
@@ -38,6 +22,7 @@ rm ~/.claude/agents/firm-{builder,researcher,analyst,strategist,ux,planner,revie
 /firm build a CSV import with tests
 /firm quick summarise the notes in docs/
 /firm full review our payment code before release
+/firm ask Harvey which pricing option to choose
 ```
 
 | Mode | What happens |
@@ -46,32 +31,23 @@ rm ~/.claude/agents/firm-{builder,researcher,analyst,strategist,ux,planner,revie
 | `/firm` | The Lead decides who is needed, and the level of risk decides the review |
 | `/firm full` | Everyone relevant to the task, with both reviewers |
 
-The skill stays on for later tasks in the session. Say `firm off` to stop it. You can also set limits in plain words, such as "use one subagent at most", "skip the review" or "ask me before editing anything".
+The Firm stays on for later tasks in the session. Type `firm off` to stop it. You can also set limits in plain words, such as "use one subagent at most" or "skip the review".
 
 ## The team
 
-Each role has a nickname. You can use either one.
+Each role has a nickname, and you can use either one. Each guide lists example tasks, from software to business, science and everyday life.
 
-| Role (nickname) | Agent | What they do |
+| Role (nickname) | What they do | Guide |
 |---|---|---|
-| Lead (Jessica) | Your main session | Leads, does most of the work and reports to you |
-| Builder (Benjamin) | `firm-builder` | Code, debugging, automation and data |
-| Researcher (Mike) | `firm-researcher` | Wide research and unfamiliar codebases |
-| Analyst (Rachel) | `firm-analyst` | Long analysis, documents and drafting |
-| Strategist (Harvey) | `firm-strategist` | Strategy and hard choices |
-| UX Adviser (Donna) | `firm-ux` | User needs, UX and messaging |
-| Planner (Katrina) | `firm-planner` | Plans, operations and well-defined execution |
-| Reviewer (Louis) | `firm-reviewer` | Reviews finished work |
-| Security Reviewer (Samantha) | `firm-security` | Attacks work that must not fail, and reviews all security work |
-
-These two requests go to the same agent:
-
-```text
-/firm ask the Strategist which pricing option to choose
-/firm ask Harvey which pricing option to choose
-```
-
-Nicknames work in plain requests like these. Where Claude Code needs an exact agent name, use the one in the Agent column.
+| Lead (Jessica) | Runs the job, does most of the work and reports to you | [Guide](docs/agents/lead/README.md) |
+| Builder (Benjamin) | Code, debugging, automation and data | [Guide](docs/agents/builder/README.md) |
+| Researcher (Mike) | Wide research and unfamiliar codebases | [Guide](docs/agents/researcher/README.md) |
+| Analyst (Rachel) | Long analysis, documents and drafting | [Guide](docs/agents/analyst/README.md) |
+| Strategist (Harvey) | Strategy and hard choices | [Guide](docs/agents/strategist/README.md) |
+| UX Adviser (Donna) | User needs, UX and messaging | [Guide](docs/agents/ux/README.md) |
+| Planner (Katrina) | Plans, operations and well-defined execution | [Guide](docs/agents/planner/README.md) |
+| Reviewer (Louis) | Reviews finished work | [Guide](docs/agents/reviewer/README.md) |
+| Security Reviewer (Samantha) | Attacks work that must not fail | [Guide](docs/agents/security/README.md) |
 
 ## How it works
 
@@ -79,9 +55,38 @@ Nicknames work in plain requests like these. Where Claude Code needs an exact ag
 - **Review follows risk.** The Lead checks low-risk work, the Reviewer checks medium and high-risk work, and the Security Reviewer checks anything security-related.
 - **Result first.** You see the result as soon as it is built and tested, marked as not final while the review runs. An update follows.
 - **A model for each job.** Routine work goes to a cheaper model. Difficult or risky work stays on your session's model.
-- **You approve what matters.** The team is told to ask before pushing, deploying, publishing, sending messages, spending money or deleting data it did not create, unless you already asked for that exact action. It never places trades.
 
-These approval limits are instructions, not a technical block. Use Claude Code's permission settings to enforce them.
+## Approvals
+
+While The Firm is on, Claude Code stops and asks you before common risky actions, by the Lead or anyone on the team, **even in bypass-permissions mode**:
+
+- pushing, publishing, deploying or changing a live service
+- deleting files outside temporary folders, discarding uncommitted work or deleting database records
+- sending email, messages or data to another service
+- actions through connectors, such as sending mail, buying or placing an order
+
+In a run where nobody can answer, such as `claude -p`, these actions are refused. Sessions where you have not used The Firm are not affected.
+
+**This is a safety net, not a sandbox.** It recognises commands and connector names, so an unusual command or a script that does something risky inside can get past it. Keep backups, and use Claude Code's own permission rules for anything critical.
+
+## Receipts
+
+Each finished job ends with a receipt. The Lead says who did what, what was checked, what was not, and what you need to decide. The plugin adds the figures it measured from the session log: the people and models used, time, tokens and approval prompts. Tokens are approximate, because the log can miss the last few lines. For cost, use Claude Code's `/usage`.
+
+## Settings
+
+You can change each person's nickname and model. Ask in plain words:
+
+```text
+/firm call Harvey Max
+/firm always use Sonnet for the Builder
+/firm show the team settings
+/firm reset the team settings
+```
+
+- **Models:** `haiku`, `sonnet` or `opus` always uses that model, and `session` uses the same one as your session. With `auto`, the default, the Lead picks one for each job. The Lead always uses your session's model.
+- **They survive updates.** Settings are saved in `~/.claude/the-firm/settings.json`, outside the plugin.
+- A cheaper model for the Reviewer or Security Reviewer may miss serious problems.
 
 ## Benchmark
 
@@ -98,27 +103,21 @@ The `/firm` rows are single runs, and the last row is the average of two. Costs 
 
 For simple, low-risk work, Claude Code on its own performs about the same. The skill is most useful when a mistake would be expensive.
 
-## Customise
+## Tests
 
-You can change two things: the model each agent uses, and the nicknames. Both are in the team table in `~/.claude/skills/firm/SKILL.md`:
-
-```text
-| Role (nickname)     | Agent type         | Model | Give them                   |
-| Strategist (Harvey) | `firm-strategist` | auto  | Strategy and hard choices … |
+```bash
+python3 -m unittest discover -s tests
 ```
 
-- **Model:** replace `auto` with `haiku`, `sonnet` or `opus` to always use that model, or with `session` to use the same model as your session. With `auto`, the Lead picks one for each job. The Lead always runs on your session's model.
-- **Nickname:** change the name in brackets. To use the new nickname without typing `/firm` first, change it in that agent's file in `~/.claude/agents/` too.
+## Privacy
 
-A cheaper model for the Reviewer or Security Reviewer may miss serious problems.
-
-Start a new session after a change. Updating the skill replaces your settings, so note them down first.
+The plugin runs on your computer and sends nothing anywhere itself. It reads the session log to add up the receipt, and keeps a small file for each session with the job's start time and the number of approval prompts. Those files are removed after 30 days.
 
 ## Licence
 
 Free to use, for personal or work purposes, under the [Firm Skill Licence](LICENSE). This is not an open-source licence:
 
-- **You may** change the models and nicknames in your own copy.
+- **You may** change the models and nicknames.
 - **You may not** change anything else, or republish or sell the skill, without written permission. Share a link to this repository instead.
 - **Your work is yours.** The licence makes no claim over what you create with the skill.
 

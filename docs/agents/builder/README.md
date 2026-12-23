@@ -8,7 +8,7 @@ Prefers a simple working system to a clever one. Finds the cause of a bug before
 |---|---|
 | Role | Builder |
 | Nickname | Benjamin |
-| Agent name | `firm-builder` |
+| Agent name | `the-firm:firm-builder` |
 | Tools | Read, edit and write files, run commands, search the web |
 
 ## What to ask for

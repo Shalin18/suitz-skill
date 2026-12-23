@@ -8,7 +8,7 @@ Reads fast and widely, goes to primary sources, and separates what is known from
 |---|---|
 | Role | Researcher |
 | Nickname | Mike |
-| Agent name | `firm-researcher` |
+| Agent name | `the-firm:firm-researcher` |
 | Tools | Read, edit and write files, run commands, search the web |
 
 ## What to ask for
