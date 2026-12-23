@@ -1,0 +1,17 @@
+{
+ "task": "papertrade",
+ "contender": "cavecrew",
+ "run": 1,
+ "passed": 25,
+ "total": 25,
+ "failed": [],
+ "first_s": 604,
+ "final_s": 605,
+ "cost_usd": 1.66,
+ "output_tokens": 92168,
+ "helpers": [
+  "cavecrew:cavecrew-reviewer"
+ ],
+ "status": "success",
+ "saw_hidden_tests": false
+}

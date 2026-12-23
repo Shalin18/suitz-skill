@@ -1,0 +1,19 @@
+{
+ "task": "coldchain",
+ "contender": "cavecrew",
+ "run": 1,
+ "passed": 15,
+ "total": 16,
+ "failed": [
+  "test_no_shops"
+ ],
+ "first_s": 842,
+ "final_s": 843,
+ "cost_usd": 1.15,
+ "output_tokens": 82707,
+ "helpers": [
+  "cavecrew:cavecrew-reviewer"
+ ],
+ "status": "success",
+ "saw_hidden_tests": false
+}

@@ -1,0 +1,17 @@
+{
+ "task": "coldchain",
+ "contender": "firm",
+ "run": 1,
+ "passed": 15,
+ "total": 16,
+ "failed": [
+  "test_no_shops"
+ ],
+ "first_s": 685,
+ "final_s": 686,
+ "cost_usd": 1.24,
+ "output_tokens": 35605,
+ "helpers": [],
+ "status": "success",
+ "saw_hidden_tests": false
+}
