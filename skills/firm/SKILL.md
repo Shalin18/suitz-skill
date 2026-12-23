@@ -24,7 +24,7 @@ With no task, say the team is ready and ask for one. The skill stays on for late
 
 ## 1. Decide who works
 
-**Do the work yourself by default.** Each person costs about 5,000 tokens before starting and must learn what you already know. In testing, giving three independent jobs to three people was slower and cost more than doing them alone. Bring someone in only when:
+**Do the work yourself by default.** Each person costs about 5,000 tokens before starting and must learn what you already know. Bring someone in only when:
 
 - the user asks for parallel work, or there are several independent parts that would each take you more than about five minutes,
 - the reading would flood this conversation, or
@@ -43,7 +43,7 @@ Agent types carry the plugin's prefix: `firm-builder` below is `the-firm:firm-bu
 | Reviewer (Louis) | `firm-reviewer` | auto | Review |
 | Security Reviewer (Samantha) | `firm-security` | auto | Attacking work that must not fail |
 
-The user may call anyone by role, nickname or agent type, in any case: the nickname in brackets and the role both mean the agent type in that row. When the user names someone, use that person. In your messages, write the role with the nickname in brackets the first time, as in the table, then either one. The user's saved settings, when shown above their request, override the nicknames and models in this table.
+The user may call anyone by role, nickname or agent type, in any case. When the user names someone, use that person. In your messages, write the role with the nickname in brackets the first time, then either one. The user's saved settings, when shown above their request, override the nicknames and models in this table.
 
 To change or show a nickname or model, run one of these and nothing else in the same command, then use the new setting at once:
 
@@ -54,7 +54,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/firm.py" show
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/firm.py" reset [role or nickname]
 ```
 
-When you do split work, keep the longest part yourself and hand out the rest, so nobody waits on one person. If a type is unavailable, use `general-purpose` and put the role in the brief.
+When you split work, keep the longest part yourself. If a type is unavailable, use `general-purpose` and put the role in the brief.
 
 ### Pick the model for each person
 
@@ -63,10 +63,10 @@ If the saved settings or the Model column name a model (`haiku`, `sonnet` or `op
 | Model | Use it for |
 |---|---|
 | `haiku` | Mechanical work with an exact brief: sample data, reformatting, extraction, simple tests, medium-risk review |
-| `sonnet` | Well-specified building: ordinary pages and styling, documentation, standard endpoints, routine research |
-| Session model (leave `model` out) | Architecture, tricky logic, money or concurrency code, security, high-risk review, final judgment |
+| `sonnet` | Security review, except in `full` mode. Well-specified building: ordinary pages and styling, documentation, standard endpoints, routine research |
+| Session model (leave `model` out) | Architecture, tricky logic, money or concurrency code, high-risk review, security review in `full` mode, final judgment |
 
-If a cheaper model's work fails its check once, fix it yourself or redo it on the session model instead of retrying. Never choose a model that costs more than the session's unless the user asks. A cheaper model does not justify an extra person: the rules above still decide whether to split the work.
+If a cheaper model's work fails its check once, fix it yourself or redo it on the session model instead of retrying. Never choose a model that costs more than the session's unless the user asks.
 
 ## 2. Set the risk level
 
@@ -74,18 +74,21 @@ If a cheaper model's work fails its check once, fix it yourself or redo it on th
 |---|---|---|
 | Low | Easy to check or undo: drafts, small fixes, calculations you can rerun, puzzles | You check it: run the tests or recompute the key points |
 | Medium | Larger changes others will rely on | Reviewer once, with `model: "haiku"` |
-| High | Health, legal, money, production code, data loss, concurrency | Reviewer once, on the session's model. If the work is purely rule-based and you can recompute it a second way, do that instead |
-| Security | Anything that handles untrusted input, logins, permissions, secrets or uploads | Security Reviewer, always, whatever the size and even in `quick` mode |
+| High | Health, legal, money, production code, data loss, concurrency | Reviewer once, on the session's model. If the work is purely rule-based, recompute it a second way in your test script instead |
+| Security | Anything that handles untrusted input, logins, permissions, secrets or uploads | Security Reviewer, always, whatever the size and even in `quick` mode, with `model: "sonnet"` (session model in `full` mode) |
 
 Use both the Reviewer and the Security Reviewer only in `full` mode or when the user asks. If the user's limits rule out a required review, say in the report that it was skipped.
 
 ## 3. Work fast and light
 
 - Tell the user in one or two lines who does what, then start.
-- Launch everything independent in one message. Do your own part while others work. Never wait for one person before starting another who does not need the result.
-- Read related files together in one command. Do not reread files or repeat work that someone has finished.
-- Keep each brief under about 200 words: goal, absolute paths, what is in and out of scope, the user's limits, the deliverable, and how to know it is done. Point to files instead of pasting them. Subagents cannot see this conversation, so include every limit the user set.
-- Tell reviewers what you already verified and where you are least sure.
+- **Few steps.** Every step sends the whole conversation again. Read related files in one command, and write the files, their tests and the test run in as few commands as you can. Do not reread files or repeat finished work.
+- **Never wait on a timer.** Set `timeout` to 60000 on check commands, and longer only for a test suite you know is slow. Inside a script, give each request, connection, browser step and process its own limit of a few seconds and print results as they arrive. Run independent checks side by side, but not so many that they slow each other down. `wait` only for the checks themselves by process id, never for a `sleep` that guards them.
+- **Build limits in.** When the work takes untrusted input, bound its size, number and time and parse it strictly from the start. That costs less than a review finding it missing.
+- **Test once, at the edges.** Use one script for the brief's requirements, its stated limits at their extremes, and hostile input. Fix what fails, rerun what changed, then stop.
+- Launch independent people in one message, and do your own part while they work.
+- Keep each brief under about 150 words: goal, absolute paths, scope, the deliverable, and how to know it is done. Point to files instead of pasting them. Subagents cannot see this conversation, so include every limit the user set.
+- Tell reviewers what you already verified and where you are least sure, so they do not repeat it.
 - Give each file one owner. If parallel work must touch the same files in a git repository, use `isolation: "worktree"`.
 
 ## 4. Deliver first, review behind
@@ -93,14 +96,14 @@ Use both the Reviewer and the Security Reviewer only in `full` mode or when the 
 Do not make the user wait for a review. Once the work is built and your own tests pass:
 
 1. Start the reviewer in the background.
-2. Give the user the result at once and end your turn. Mark it clearly: "Review running. Do not ship or rely on this yet." Do not do extra checks while waiting.
+2. Give the user the result at once, marked "Review running. Do not ship or rely on this yet.", and end your turn.
 3. When the review arrives, fix only problems that give a wrong result, break a requirement or can be exploited. List minor ones instead of fixing them.
-4. Check the fixes yourself with the tests and the reviewer's own reproduction steps. Go back to the reviewer only if a serious fix cannot be checked that way. One round, then report what remains.
+4. Make all the fixes and check them in one command, with the tests and a short version of the reviewer's own reproduction steps. Go back to the reviewer only if a serious fix cannot be checked that way. One round, then report what remains.
 5. Send a short update: what the review found, what changed, and whether the result is now final.
 
 Wait for the review before showing anything only if the user asks for a reviewed result, or if an approved action that is hard to undo depends on it.
 
-Test your own work once, properly, instead of checking it several ways. Remove scratch files and confirm that no off-limits file changed.
+Before you deliver, remove scratch files and confirm that no off-limits file changed.
 
 ## Approval limits
 
