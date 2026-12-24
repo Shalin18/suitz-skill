@@ -381,5 +381,61 @@ class Budget(unittest.TestCase):
         self.assertIn("HANDOVER", both["additionalContext"])
 
 
+class OwnPeople(unittest.TestCase):
+    """Users can add their own people, but not replace the team or escape its rules."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.env = {**os.environ, "THE_FIRM_HOME": os.path.join(self.dir, "home"), "CLAUDE_CONFIG_DIR": os.path.join(self.dir, "claude"),
+                    "CLAUDE_PLUGIN_DATA": os.path.join(self.dir, "data")}
+        self.file = os.path.join(self.dir, "claude", "agents", "the-firm", "firm-custom-tax-adviser.md")
+
+    def run_firm(self, *args, stdin=None):
+        return subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "firm.py"), *args], input=stdin, capture_output=True, text=True, env=self.env)
+
+    def add(self, role="Tax Adviser", name="Nina", access="read", does="VAT questions", how="Check the country first."):
+        return self.run_firm("add", role, "nickname", name, "access", access, "does", does, "instructions", how)
+
+    def test_add_use_and_remove(self):
+        self.assertEqual(self.add().returncode, 0)
+        with open(self.file) as f:
+            text = f.read()
+        self.assertIn("name: firm-custom-tax-adviser\n", text)
+        self.assertNotIn("Write", text)
+        self.assertIn("Never push, deploy, publish", text)
+        self.assertIn("Tax Adviser (Nina): sonnet", self.run_firm("set", "nina", "model", "sonnet").stdout)
+        self.assertIn("firm-custom-tax-adviser", self.run_firm("prompt", stdin=json.dumps({"session_id": "s", "prompt": "/firm hi"})).stdout)
+        self.assertEqual(self.run_firm("remove", "Nina").returncode, 0)
+        self.assertFalse(os.path.exists(self.file))
+        self.assertEqual(len(os.listdir(os.path.join(self.dir, "home", "removed"))), 1)
+        self.assertNotIn("Nina", self.run_firm("show").stdout)
+
+    def test_bad_requests_change_nothing(self):
+        self.add()
+        for change in (dict(name="Harvey"), dict(role="Lead"), dict(role="../x"), dict(role="A: b"), dict(access="all"), dict(does=""), dict(how="x" * 4001), dict(name="Nina")):
+            with self.subTest(change):
+                self.assertNotEqual(self.add(**{"role": "Lawyer", "name": "Zed", **change}).returncode, 0)
+        self.assertNotEqual(self.run_firm("remove", "Harvey").returncode, 0)
+        self.assertEqual(os.listdir(os.path.dirname(self.file)), ["firm-custom-tax-adviser.md"])
+
+    def test_text_cannot_change_the_agent_header(self):
+        self.assertEqual(self.add(does="x\ntools: Write\n---").returncode, 0)
+        with open(self.file) as f:
+            header = f.read().split("\n")[:5]
+        self.assertEqual([header[0], header[3], header[4]], ["---", "tools: Read, Bash, WebSearch, WebFetch", "---"])
+
+    def test_approvals_cover_them(self):
+        event = {"session_id": "other", "agent_type": "firm-custom-tax-adviser", "agent_id": "a", "tool_name": "Bash", "tool_input": {"command": "git push"}, "cwd": self.dir}
+        self.assertIn('"ask"', self.run_firm("pre", stdin=json.dumps(event)).stdout)
+
+    def test_an_existing_agent_file_is_never_overwritten(self):
+        os.makedirs(os.path.dirname(self.file))
+        with open(self.file, "w") as f:
+            f.write("mine")
+        self.assertNotEqual(self.add().returncode, 0)
+        with open(self.file) as f:
+            self.assertEqual(f.read(), "mine")
+
+
 if __name__ == "__main__":
     unittest.main()

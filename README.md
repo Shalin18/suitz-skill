@@ -88,6 +88,21 @@ You can change each person's nickname and model. Ask in plain words:
 - **They survive updates.** Settings are saved in `~/.claude/the-firm/settings.json`, outside the plugin.
 - A cheaper model for the Reviewer or Security Reviewer may miss serious problems.
 
+## Add your own people
+
+You can add up to 12 specialists of your own. Describe what you need:
+
+```text
+/firm add a Tax Adviser called Nina who answers VAT questions
+/firm ask Nina which VAT rate applies to this invoice
+/firm remove Nina
+```
+
+- The Lead suggests the details if you leave any out, and adds the person when you agree. They can only read files unless you ask for `edit` access.
+- The Lead decides when they are worth using, or you can ask for them by name. The same approval rules apply to them.
+- They are saved in `~/.claude/the-firm/team.json` and `~/.claude/agents/the-firm/`, so they survive updates. A removed person's file is kept in `~/.claude/the-firm/removed/`.
+- **Add one only for something the team lacks**, such as your company's rules or a special method. In our tests, seven general specialists (trading, hedge funds, medicine, contracts, compliance, negotiation and hiring) gave no clear gain over the Lead alone, and separate agents took about twice the time and cost.
+
 ## Benchmark
 
 Five [real-world projects](benchmarks/README.md), scored with 95 hidden tests: a permit registry, a paper-trading desk, a food-delivery simulation, a village power schedule and payment reconciliation.

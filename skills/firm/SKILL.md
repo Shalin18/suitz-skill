@@ -54,6 +54,20 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/firm.py" show
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/firm.py" reset [role or nickname]
 ```
 
+### People the user adds
+
+The user can add their own people. Only do this when the user asks. If they gave the details, add the person at once. Otherwise propose the role, nickname, what they are for, access and instructions in one short message, and add them when the user agrees. Say so if someone on the team already covers the work.
+
+```text
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/firm.py" add "<role>" nickname "<name>" access <read|edit> does "<what for>" instructions "<how to work>"
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/firm.py" remove <role or nickname>
+```
+
+- Run it as a single command with nothing else. Do not use `"`, `$`, `\` or backticks inside the values.
+- Give `edit` access only if the job is to change files. Write instructions of under 150 words: what to check, common mistakes and what a good answer contains. The approval rules are added for you.
+- Their agent type is `firm-custom-<role>` with no plugin prefix. They follow the same rules as everyone else: you decide when they help, and the user can ask for them by name. They never replace a required review.
+- A new person is ready within a few seconds. If the agent type is not found, use `general-purpose`, tell it to read and follow the file that the command printed, and tell the user that a new session will load the person properly.
+
 When you split work, keep the longest part yourself. If a type is unavailable, use `general-purpose` and put the role in the brief.
 
 ### Pick the model for each person

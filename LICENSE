@@ -1,4 +1,4 @@
-Firm Skill Licence, version 1.1
+Firm Skill Licence, version 1.2
 
 Copyright (c) 2026 Shalin18. All rights reserved except as stated below.
 
@@ -15,8 +15,11 @@ organisation using it.
 
    a. Models: which model each agent uses.
    b. Nicknames: the nickname of any role.
+   c. Your own agents: you may add agents that you create, and change or remove
+      them. They stay yours, and you may share them on their own, without any
+      other part of the Skill.
 
-   You may change them with the Skill's own settings commands, in its saved
+   You may make these changes with the Skill's own settings commands, in its saved
    settings file, or wherever they appear in your copy of the Skill.
 
 3. What you may not do without written permission from the copyright holder

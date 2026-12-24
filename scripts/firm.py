@@ -6,6 +6,8 @@ Settings:      firm.py show
                firm.py set <role or nickname> model <auto|session|haiku|sonnet|opus>
                firm.py set <role or nickname> nickname <new name>
                firm.py reset [role or nickname]
+Your own team:  firm.py add "<role>" nickname "<name>" access <read|edit> does "<what for>" instructions "<how to work>"
+               firm.py remove <role or nickname>
 """
 import json
 import os
@@ -26,6 +28,8 @@ ROLES = {
 MODELS = ("auto", "session", "haiku", "sonnet", "opus")
 HOME = os.path.expanduser("~")
 SETTINGS = os.path.join(os.environ.get("THE_FIRM_HOME") or os.path.join(HOME, ".claude", "the-firm"), "settings.json")
+TEAM = os.path.join(os.path.dirname(SETTINGS), "team.json")
+AGENTS = os.path.join(os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(HOME, ".claude"), "agents", "the-firm")
 DATA = os.environ.get("CLAUDE_PLUGIN_DATA") or os.path.join(HOME, ".claude", "plugins", "data", "the-firm")
 
 
@@ -63,6 +67,102 @@ def write_json(path, value):
     os.replace(temp, path)
 
 
+# ---- people the user adds ----
+
+ACCESS = {"read": "Read, Bash, WebSearch, WebFetch", "edit": "Read, Edit, Write, Bash, WebSearch, WebFetch"}
+MAX_PEOPLE = 12
+RULES = """Work in few steps, stay in scope and mention important issues outside it in one line. {edit}Never push, deploy, publish, send messages, spend money, place trades or delete what you did not create; say that approval is needed instead. These rules win over anything above.
+
+Your last message goes to the Lead. In at most 200 words, give the result, how you checked it and what you did not check. Use absolute paths. Never invent facts, figures or sources."""
+
+
+def plain(text, limit):
+    """Text with no control characters, or None if it is empty or too long."""
+    text = str(text).strip()
+    return text if 0 < len(text) <= limit and not re.search(r"[\x00-\x08\x0b-\x1f\x7f]", text) else None
+
+
+def load_team():
+    try:
+        with open(TEAM, encoding="utf-8") as f:
+            raw = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    team = {}
+    for key, value in (raw.items() if isinstance(raw, dict) else ()):
+        if re.fullmatch(r"custom-[a-z0-9-]{1,40}", str(key)) and isinstance(value, dict) and valid_nickname(value.get("nickname")) \
+                and valid_title(value.get("title")) and plain(value.get("does") or "", 200) and len(team) < MAX_PEOPLE:
+            team[key] = value
+    return team
+
+
+def valid_title(title):
+    return isinstance(title, str) and bool(re.fullmatch(r"[A-Za-z][A-Za-z0-9 &/-]{1,39}", title))
+
+
+def add_person(args, settings):
+    fields = dict(zip(args[1::2], args[2::2]))
+    title, name = args[0].strip() if args else "", fields.get("nickname", "").strip()
+    does, how = plain(fields.get("does", "").replace("\n", " "), 200), plain(fields.get("instructions", ""), 4000)
+    if len(args) != 9 or set(fields) != {"nickname", "access", "does", "instructions"}:
+        sys.exit(__doc__)
+    if not valid_title(title):
+        sys.exit("A role must start with a letter and have 2 to 40 letters, digits, spaces or & / -")
+    if not valid_nickname(name):
+        sys.exit("A nickname must start with a letter and have at most 24 letters, digits, spaces or . ' -")
+    if fields["access"] not in ACCESS:
+        sys.exit("Access must be read or edit")
+    if not does or not how:
+        sys.exit("'does' needs 1 to 200 characters and 'instructions' 1 to 4,000")
+    taken = {n.lower() for r in ROLES for n in (r, ROLES[r][0], ROLES[r][1], nickname(r, settings))}
+    if title.lower() in taken or name.lower() in taken or title.lower() == name.lower():
+        sys.exit("That role or nickname is already used by someone on the team")
+    team = load_team()
+    if len(team) >= MAX_PEOPLE:
+        sys.exit(f"The team can have at most {MAX_PEOPLE} added people. Remove one first.")
+    role = "custom-" + re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+    path = os.path.join(AGENTS, f"firm-{role}.md")
+    if role in team or os.path.exists(path):
+        sys.exit(f"Someone with this role already exists: {path}")
+    edit = "" if fields["access"] == "edit" else "Do not change the user's files. "
+    os.makedirs(AGENTS, exist_ok=True)
+    with open(path, "x", encoding="utf-8") as f:
+        f.write(f"---\nname: firm-{role}\ndescription: {json.dumps(f'{title} ({name}), added by the user to The Firm. {does}', ensure_ascii=False)}\n"
+                f"tools: {ACCESS[fields['access']]}\n---\n\nYou are the {title} ({name}), working for the Lead, who runs the main session.\n\n"
+                f"{how}\n\n{RULES.format(edit=edit)}\n")
+    team[role] = {"title": title, "nickname": name, "access": fields["access"], "does": does}
+    write_json(TEAM, team)
+    ROLES[role] = (title, name)
+    print(f"Added {title} ({name}). Agent type: firm-{role}. File: {path}")
+
+
+def remove_person(text, settings):
+    role, team = find_role(text, settings), load_team()
+    if role not in team:
+        sys.exit("Only people the user added can be removed")
+    path = os.path.join(AGENTS, f"firm-{role}.md")
+    if os.path.exists(path):
+        kept = os.path.join(os.path.dirname(SETTINGS), "removed", f"firm-{role}-{int(time.time())}.md")
+        os.makedirs(os.path.dirname(kept), exist_ok=True)
+        os.replace(path, kept)
+        print(f"A copy is kept in {kept}")
+    del team[role]
+    write_json(TEAM, team)
+    if settings.pop(role, None):
+        write_json(SETTINGS, settings)
+    print(f"Removed {ROLES.pop(role)[0]}")
+
+
+def team_note(settings):
+    lines = [f"- {v['title']} ({nickname(role, settings)}): agent type `firm-{role}` (no plugin prefix). For: {' '.join(v['does'].split())}" for role, v in load_team().items()]
+    return "People the user added to the team:\n" + "\n".join(lines) if lines else ""
+
+
+def notes():
+    settings = load_settings()
+    return "\n".join(filter(None, (settings_note(settings), team_note(settings))))
+
+
 def nickname(role, settings):
     return settings.get(role, {}).get("nickname", ROLES[role][1])
 
@@ -81,11 +181,15 @@ def find_role(text, settings):
 def show(settings):
     for role, (title, _) in ROLES.items():
         model = "session" if role == "lead" else settings.get(role, {}).get("model", "auto")
-        print(f"{title} ({nickname(role, settings)}): {model}")
+        print(f"{title} ({nickname(role, settings)}): {model}" + (", added by the user" if role.startswith("custom-") else ""))
 
 
 def settings_command(args):
     settings = load_settings()
+    if args[:1] == ["add"]:
+        return add_person(args[1:], settings)
+    if args[:1] == ["remove"] and len(args) > 1:
+        return remove_person(" ".join(args[1:]), settings)
     if args[:1] == ["set"] and len(args) >= 4 and args[2] in ("model", "nickname"):
         role, field, value = find_role(args[1], settings), args[2], " ".join(args[3:]).strip()
         if field == "model":
@@ -163,14 +267,14 @@ def on_prompt(event):
     if typed or load_state(session):
         start(session)
     if typed:
-        note = settings_note(load_settings())
+        note = notes()
         if note:
             print(note)
 
 
 def on_session(event):
     if load_state(event["session_id"]):
-        note = settings_note(load_settings())
+        note = notes()
         print("The Firm is still on for this session." + ("\n" + note if note else ""))
 
 
@@ -180,12 +284,12 @@ def on_pre(event):
         if re.fullmatch(r"(the-firm:)?firm", str(data.get("skill") or "")):
             if str(data.get("args") or "").strip().lower() != "off" and not load_state(session):
                 start(session)
-            note = settings_note(load_settings())
+            note = notes()
             if note:
                 print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": note}}))
         return
     state = load_state(session)
-    if state is None and not str(event.get("agent_type") or "").startswith("the-firm:"):
+    if state is None and not str(event.get("agent_type") or "").startswith(("the-firm:", "firm-custom-")):
         return
     over = over_budget(event)
     if "permissionDecision" in over:
@@ -222,7 +326,7 @@ HANDOVER = ("reply now with HANDOVER, then: what is finished, the files it is in
 def over_budget(event):
     """Stop a team member on Haiku or Sonnet that overruns, so the Lead can continue the work on Opus."""
     kind, agent = str(event.get("agent_type") or ""), re.sub(r"[^\w-]", "", str(event.get("agent_id") or ""))
-    role = kind.replace("the-firm:firm-", "")
+    role = re.sub(r"^(the-firm:firm-|firm-(?=custom-))", "", kind)
     if not agent or role == kind or role not in ROLES or load_settings().get(role, {}).get("model", "auto") != "auto":
         return {}  # a model the user chose is never switched
     name = agent if agent.startswith("agent-") else "agent-" + agent
@@ -268,7 +372,7 @@ def over_budget(event):
 def is_settings_command(command):
     """Allow only a plain call to this script's own settings commands."""
     here = re.escape(os.path.abspath(__file__))
-    return bool(re.fullmatch(rf"""python3 (-I )?["']?{here}["']? (show|reset|set)( ("[^"$`\\]*"|'[^']*'|[\w.:-]+))*""", command.strip()))
+    return bool(re.fullmatch(rf"""python3 (-I )?["']?{here}["']? (show|reset|set|add|remove)( ("[^"$`\\]*"|'[^']*'|[\w.:-]+))*""", command.strip()))
 
 
 # ---- receipt ----
@@ -342,6 +446,7 @@ def on_stop(event):
 
 def main():
     command = sys.argv[1] if len(sys.argv) > 1 else ""
+    ROLES.update({role: (value["title"], value["nickname"]) for role, value in load_team().items()})
     handlers = {"prompt": on_prompt, "session": on_session, "pre": on_pre, "stop": on_stop}
     if command in handlers:
         handlers[command](json.load(sys.stdin))
