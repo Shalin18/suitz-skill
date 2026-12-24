@@ -14,7 +14,7 @@ You need Claude Code 2.1.275 or later, and Python 3.8 or later as `python3`. In 
 
 Start a new session, then type `/firm` and your task. If another skill uses that name, type `/the-firm:firm`.
 
-To update, run `claude plugin marketplace update the-firm`, then `claude plugin update the-firm@the-firm` in your terminal. To uninstall, run `claude plugin uninstall the-firm@the-firm`. Your saved settings stay in `~/.claude/the-firm/` until you delete that folder.
+To update, run `claude plugin marketplace update the-firm`, then `claude plugin update the-firm@the-firm` in your terminal. To uninstall, run `claude plugin uninstall the-firm@the-firm`. Your saved settings stay in `~/.claude/the-firm/`, and agents you added stay in `~/.claude/agents/the-firm/`, until you delete those folders.
 
 ## Use
 
@@ -55,6 +55,8 @@ Each role has a nickname, and you can use either one. Each guide lists example t
 - **Review follows risk.** The Lead checks low-risk work, the Reviewer checks medium and high-risk work, and the Security Reviewer checks anything security-related.
 - **Result first.** You see the result as soon as it is built and tested, marked as not final while the review runs. An update follows.
 - **A model for each job.** Routine work goes to a cheaper model. Difficult or risky work stays on your session's model.
+- **A plan for difficult work.** Before building, the Lead shows a plan of at most six lines: who does each part, on which model, and the check that proves it.
+- **A stronger model when needed.** Anyone on Haiku or Sonnet has a token and time budget. If they go well over it, the plugin stops them, and the Lead restarts the same person on Opus from the saved files. A running agent cannot change model, so a switch costs some extra tokens. A model you chose yourself is never switched.
 
 ## Approvals
 
@@ -118,6 +120,8 @@ Five [real-world projects](benchmarks/README.md), scored with 95 hidden tests: a
 
 **Scored quality was a tie**, and The Firm cost more than Claude Code alone on four of the five. Outside the score, only The Firm's two servers recovered from a flood of unfinished connections, a weakness its Security Reviewer found. That check was chosen afterwards, so treat it as an example, not proof. See the [full results and limits](benchmarks/results/run-1/README.md).
 
+These results are for version 1.0. In [tuning runs](benchmarks/results/tuning-1.1/README.md), version 1.1 also passed every hidden test and both servers withstood the flood, but it cost more than 1.0 on those two projects.
+
 ### How the modes compare
 
 One coding task, a job queue for agents, scored with 18 hidden tests. Every contender passed all 18.
@@ -147,7 +151,7 @@ The plugin runs on your computer and sends nothing anywhere itself. It reads the
 
 Free to use, for personal or work purposes, under the [Firm Skill Licence](LICENSE). This is not an open-source licence:
 
-- **You may** change the models and nicknames.
+- **You may** change the models and nicknames, and add your own agents.
 - **You may not** change anything else, or republish or sell the skill, without written permission. Share a link to this repository instead.
 - **Your work is yours.** The licence makes no claim over what you create with the skill.
 
