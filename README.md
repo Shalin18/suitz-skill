@@ -31,7 +31,18 @@ To update, run `claude plugin marketplace update the-firm`, then `claude plugin 
 | `/firm` | The Lead decides who is needed, and the level of risk decides the review |
 | `/firm full` | Everyone relevant to the task, with both reviewers |
 
-The Firm stays on for later tasks in the session. Type `firm off` to stop it. You can also set limits in plain words, such as "use one subagent at most" or "skip the review".
+The Firm stays on for later tasks in the session. You can also set limits in plain words, such as "use one subagent at most" or "skip the review".
+
+### Turn it on and off
+
+| To | Do this |
+|---|---|
+| Turn it on for this session | Type `/firm` and your task |
+| Turn it off for this session | Send `firm off` as its own message. Its approval prompts and receipts stop too |
+| Disable the whole plugin | Run `claude plugin disable the-firm@the-firm` in your terminal, then start a new session |
+| Enable it again | Run `claude plugin enable the-firm@the-firm` in your terminal, then start a new session |
+
+Every new session starts with The Firm off. Disabling the plugin keeps your saved settings and the agents you added.
 
 ## The team
 
