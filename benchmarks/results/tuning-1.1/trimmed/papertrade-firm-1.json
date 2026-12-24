@@ -1,0 +1,18 @@
+{
+ "task": "papertrade",
+ "contender": "firm",
+ "run": 1,
+ "passed": 25,
+ "total": 25,
+ "failed": [],
+ "first_s": 379,
+ "final_s": 710,
+ "cost_usd": 2.29,
+ "output_tokens": 67534,
+ "helpers": [
+  "the-firm:firm-security"
+ ],
+ "status": "success",
+ "saw_hidden_tests": false,
+ "first_grading": "23/25: the test computer ran out of network buffers; two regrades scored 25/25"
+}

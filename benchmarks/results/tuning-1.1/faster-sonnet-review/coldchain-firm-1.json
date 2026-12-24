@@ -1,0 +1,17 @@
+{
+ "task": "coldchain",
+ "contender": "firm",
+ "run": 1,
+ "passed": 15,
+ "total": 15,
+ "failed": [],
+ "first_s": 252,
+ "final_s": 688,
+ "cost_usd": 1.17,
+ "output_tokens": 121986,
+ "helpers": [
+  "the-firm:firm-reviewer"
+ ],
+ "status": "success",
+ "saw_hidden_tests": false
+}
