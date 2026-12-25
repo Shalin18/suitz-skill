@@ -1,0 +1,17 @@
+{
+ "task": "queue",
+ "contender": "base",
+ "run": 1,
+ "passed": 18,
+ "total": 18,
+ "failed": [],
+ "first_s": 95,
+ "final_s": 96,
+ "cost_usd": 0.29,
+ "output_tokens": 13036,
+ "helpers": [
+  "the-firm:firm-builder"
+ ],
+ "status": "success",
+ "saw_hidden_tests": false
+}

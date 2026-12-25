@@ -1,0 +1,19 @@
+{
+ "task": "papertrade",
+ "contender": "quick",
+ "run": 1,
+ "passed": 25,
+ "total": 25,
+ "failed": [],
+ "first_s": 480,
+ "final_s": 481,
+ "cost_usd": 1.75,
+ "output_tokens": 53347,
+ "helpers": [],
+ "status": "success",
+ "saw_hidden_tests": false,
+ "attacks_held": 4,
+ "attacks_failed": [
+  "unfinished"
+ ]
+}

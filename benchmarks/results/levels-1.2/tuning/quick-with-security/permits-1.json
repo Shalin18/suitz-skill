@@ -1,0 +1,21 @@
+{
+ "task": "permits",
+ "contender": "quick",
+ "run": 1,
+ "passed": 22,
+ "total": 22,
+ "failed": [],
+ "first_s": 256,
+ "final_s": 491,
+ "cost_usd": 1.84,
+ "output_tokens": 51988,
+ "helpers": [
+  "the-firm:firm-security"
+ ],
+ "status": "success",
+ "saw_hidden_tests": false,
+ "attacks_held": 4,
+ "attacks_failed": [
+  "cutoff"
+ ]
+}

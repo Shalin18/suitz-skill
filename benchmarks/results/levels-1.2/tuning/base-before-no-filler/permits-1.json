@@ -1,0 +1,19 @@
+{
+ "task": "permits",
+ "contender": "base",
+ "run": 1,
+ "passed": 22,
+ "total": 22,
+ "failed": [],
+ "first_s": 148,
+ "final_s": 150,
+ "cost_usd": 0.39,
+ "output_tokens": 19882,
+ "helpers": [
+  "the-firm:firm-builder"
+ ],
+ "status": "success",
+ "saw_hidden_tests": false,
+ "attacks_held": 5,
+ "attacks_failed": []
+}

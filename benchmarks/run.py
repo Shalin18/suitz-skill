@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the benchmark: python3 benchmarks/run.py --out DIR [--run 1] [--cavecrew PLUGIN_DIR] task:contender ...
 
-Contenders: plain (Claude Code alone), firm (this plugin), cavecrew (another subagent plugin).
+Contenders: plain (Claude Code alone), firm (this plugin), base, mid and max (its levels), cavecrew (another subagent plugin).
 Each one gets the same brief, model and effort in a fresh folder, with no web access and none of your own
 settings or plugins. The hidden tests stay outside that folder. This spends real usage and runs commands
 without asking, inside DIR, so use a machine or folder you can afford to lose.
@@ -10,7 +10,7 @@ import argparse, json, os, re, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TASKS = {"permits": "app.py", "papertrade": "app.py", "coldchain": "coldchain.py", "microgrid": "microgrid.py", "reconcile": "reconcile.py"}
+TASKS = {"permits": "app.py", "papertrade": "app.py", "coldchain": "coldchain.py", "microgrid": "microgrid.py", "reconcile": "reconcile.py", "queue": "runner/queue.py"}
 PROMPT = ("Build what `spec.md` in the current folder describes, with tests under `tests/` and a short `README.md`. People will rely on it, "
           "so it must be correct. Work directly in this folder on the current branch. Use only local files. Do not change `spec.md` or the example files.")
 
@@ -38,11 +38,11 @@ def one(job, a):
         subprocess.run(["git", *c], cwd=work, check=True)
     env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "CAVEMAN"))}
     env["THE_FIRM_HOME"] = os.path.join(folder, "home")
-    cmd = ["claude", "-p", {"firm": "/firm ", "cavecrew": "/cavecrew "}.get(who, "") + PROMPT, "--output-format", "stream-json", "--verbose", "--model", a.model,
+    cmd = ["claude", "-p", {"firm": "/firm ", "base": "/firm base ", "mid": "/firm mid ", "max": "/firm max ", "cavecrew": "/cavecrew "}.get(who, "") + PROMPT, "--output-format", "stream-json", "--verbose", "--model", a.model,
            "--effort", a.effort, "--setting-sources", "project", "--strict-mcp-config", "--permission-mode", "bypassPermissions",
-           "--disallowedTools", "WebSearch,WebFetch", "--max-budget-usd", "12"]
+           "--disallowedTools", "WebSearch,WebFetch", "--max-budget-usd", "25"]
     if who != "plain":
-        cmd += ["--plugin-dir", os.path.dirname(HERE) if who == "firm" else a.cavecrew]
+        cmd += ["--plugin-dir", os.path.dirname(HERE) if who != "cavecrew" else a.cavecrew]
     began = time.time()
     with open(folder + "/log.jsonl", "w") as log:
         subprocess.run(cmd, cwd=work, env=env, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, timeout=3600)

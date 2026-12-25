@@ -1,6 +1,6 @@
 # The Firm
 
-A skill for [Claude Code](https://claude.com/claude-code) that runs your task through a small team of subagents. The Lead does the work alone by default, brings in a specialist only when it helps, and is the only one who reports to you.
+A skill for [Claude Code](https://claude.com/claude-code) that runs your task through a small team of subagents. The Lead brings in a specialist only when it helps, and is the only one who reports to you. Three levels let you choose between speed and thorough review.
 
 It works for coding, research, writing, analysis and planning.
 
@@ -20,16 +20,19 @@ To update, run `claude plugin marketplace update the-firm`, then `claude plugin 
 
 ```text
 /firm build a CSV import with tests
-/firm quick summarise the notes in docs/
-/firm full review our payment code before release
+/firm base summarise the notes in docs/
+/firm mid add a login page
+/firm max review our payment code before release
 /firm ask Harvey which pricing option to choose
 ```
 
-| Mode | What happens |
-|---|---|
-| `/firm quick` | The Lead, plus one person at most. No separate review, except for security work |
-| `/firm` | The Lead decides who is needed, and the level of risk decides the review |
-| `/firm full` | Everyone relevant to the task, with both reviewers |
+| Level | What happens | Use it for |
+|---|---|---|
+| `/firm base` | The Builder (Benjamin) does the job on Sonnet, and the Lead runs its tests once and reports, without small talk. No separate review, not even for security | Everyday work |
+| `/firm mid`, or just `/firm` | The Lead does most of the work and brings in the people and reviews that the risk calls for. The Security Reviewer (Samantha) checks all security work | Logins, payments, uploads, and anything others rely on |
+| `/firm max` | The Lead works at high effort and picks from the whole team. Both reviewers check the result, and fixes go back to them for up to three rounds | Work where a mistake would be very expensive |
+
+The old names still work: `quick` means `base`, and `full` means `max`. Each level sets the Lead's [effort](https://code.claude.com/docs/en/model-config#adjust-effort-level) for that turn, whatever your session uses.
 
 The Firm stays on for later tasks in the session. You can also set limits in plain words, such as "use one subagent at most" or "skip the review".
 
@@ -62,8 +65,8 @@ Each role has a nickname, and you can use either one. Each guide lists example t
 
 ## How it works
 
-- **Solo by default.** Every extra person costs tokens and time, so work is split only when there is a clear gain.
-- **Review follows risk.** The Lead checks low-risk work, the Reviewer checks medium and high-risk work, and the Security Reviewer checks anything security-related.
+- **Few people by default.** Every extra person costs tokens and time, so work is split only when there is a clear gain.
+- **Review follows risk**, except at `base`, which has no separate review. The Lead checks low-risk work, the Reviewer checks medium and high-risk work, and the Security Reviewer checks anything security-related.
 - **Result first.** You see the result as soon as it is built and tested, marked as not final while the review runs. An update follows.
 - **A model for each job.** Routine work goes to a cheaper model. Difficult or risky work stays on your session's model.
 - **A plan for difficult work.** Before building, the Lead shows a plan of at most six lines: who does each part, on which model, and the check that proves it.
@@ -118,35 +121,24 @@ You can add up to 12 specialists of your own. Describe what you need:
 
 ## Benchmark
 
-Five [real-world projects](benchmarks/README.md), scored with 95 hidden tests: a permit registry, a paper-trading desk, a food-delivery simulation, a village power schedule and payment reconciliation.
+Measured on version 1.2 in December 2026, at list price. Each level and Claude Code alone built the same four projects: a permit registry, a paper-trading desk, payment reconciliation and a job queue. Together they have 82 hidden tests.
 
-| Project | The Firm | Claude Code alone | cavecrew |
-|---|---|---|---|
-| [permits](benchmarks/tasks/permits/brief/spec.md) | 22/22, 784 s, $1.64 | 22/22, 252 s, $1.03 | 22/22, 396 s, $1.05 |
-| [papertrade](benchmarks/tasks/papertrade/brief/spec.md) | 25/25, 988 s, $2.25 | 25/25, 427 s, $1.69 | 25/25, 605 s, $1.66 |
-| [coldchain](benchmarks/tasks/coldchain/brief/spec.md) | 15/15, 686 s, $1.24 | 15/15, 237 s, $0.82 | 15/15, 843 s, $1.15 |
-| [microgrid](benchmarks/tasks/microgrid/brief/spec.md) | 16/16, 314 s, $0.93 | 16/16, 414 s, $1.10 | 16/16, 2094 s, $1.47 |
-| [reconcile](benchmarks/tasks/reconcile/brief/spec.md) | 17/17, 267 s, $1.06 | 17/17, 253 s, $0.74 | 17/17, 305 s, $0.77 |
-| **Total** | **95/95**, 3039 s, $7.12 | **95/95**, 1583 s, $5.38 | **95/95**, 4243 s, $6.10 |
-
-**Scored quality was a tie**, and The Firm cost more than Claude Code alone on four of the five. Outside the score, only The Firm's two servers recovered from a flood of unfinished connections, a weakness its Security Reviewer found. That check was chosen afterwards, so treat it as an example, not proof. See the [full results and limits](benchmarks/results/run-1/README.md).
-
-These results are for version 1.0. In [tuning runs](benchmarks/results/tuning-1.1/README.md), version 1.1 also passed every hidden test and both servers withstood the flood, but it cost more than 1.0 on those two projects.
-
-### How the modes compare
-
-One coding task, a job queue for agents, scored with 18 hidden tests. Every contender passed all 18.
-
-| | First result | Final result | Cost | Review |
+| All four projects | Claude Code, Opus | Claude Code, Sonnet | `/firm base` | `/firm mid` |
 |---|---|---|---|---|
-| `/firm quick` | 116 s | 117 s | $0.48 | None |
-| `/firm` | 123 s | 206 s | $0.81 | Reviewer |
-| `/firm full` | 132 s | 497 s | $1.31 | Reviewer and Security Reviewer |
-| Claude Code without the skill | 135 s | 135 s | $0.55 | None |
+| Time | 1,075 s | 1,034 s | **538 s** | 2,074 s |
+| Cost | $3.96 | $1.77 | **$1.50** | $6.58 |
+| Hidden tests passed | all | 81 of 82 | 163 of 164 | all (164 of 164) |
+| Attacks withstood | 12 of 20 | 6 of 10 | 20 of 20 | 20 of 20 |
+| Builds per project | 2 or 3 | 1 | 2 | 2 |
 
-The `/firm` rows are single runs, and the last row is the average of two. Costs are at list price in December 2026, on Claude Opus 5.6. In the `full` run, the reviewers led to three fixes for problems the hidden tests did not cover.
+`/firm max` has finished three of the four, one build each: 3,260 s and $12.52, against 1,302 s and $4.04 for `mid` on the same three. It passed all 57 hidden tests, so it scored no higher than `mid`.
 
-For simple, low-risk work, Claude Code on its own performs about the same. The skill is most useful when a mistake would be expensive.
+- **`base` took 50% less time and cost 62% less than Claude Code on Opus.** Most of the cost saving comes from building on Sonnet. Against Claude Code on Sonnet, it cost 15% less and took 48% less time, but that rests on one Sonnet build per project, and one of those was unusually slow.
+- **`base` missed one hidden test in eight builds**: it refused an edit that contained extra fields.
+- **`mid` costs more than Claude Code alone.** You pay for an independent review and a result with no misses in eight builds.
+- **The attack score favours The Firm.** Its instructions cover some of the five attacks.
+
+See the [full results, limits and rejected designs](benchmarks/results/levels-1.2/README.md), and the [earlier benchmark of version 1.0](benchmarks/results/run-1/README.md), where scored quality was a tie and The Firm cost more than Claude Code alone.
 
 ## Tests
 
