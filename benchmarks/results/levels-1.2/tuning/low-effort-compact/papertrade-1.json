@@ -1,0 +1,17 @@
+{
+ "task": "papertrade",
+ "contender": "firm",
+ "run": 1,
+ "passed": 25,
+ "total": 25,
+ "failed": [],
+ "first_s": 448,
+ "final_s": 735,
+ "cost_usd": 2.6,
+ "output_tokens": 75868,
+ "helpers": [
+  "the-firm:firm-security"
+ ],
+ "status": "success",
+ "saw_hidden_tests": false
+}

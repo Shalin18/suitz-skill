@@ -256,6 +256,24 @@ class Hooks(unittest.TestCase):
         self.hook("prompt", prompt="<task-notification>firm off</task-notification>")
         self.assertIn('"ask"', self.push())
 
+    def test_starting_while_another_session_clears_up(self):
+        os.makedirs(self.tmp.name + "/data/sessions")
+        os.symlink(self.tmp.name + "/gone", self.tmp.name + "/data/sessions/other.json.1.tmp")
+        self.assertNotIn("WARNING", self.hook("prompt", prompt="/firm go"))
+        self.assertIn('"ask"', self.push())
+
+    def test_every_level_is_wired_up(self):
+        with open(ROOT + "/skills/firm/SKILL.md", encoding="utf-8") as f:
+            main = f.read()
+        for word in ("`base`", "`mid`", "`max`", "`quick`", "`medium`", "`full`", "the-firm:firm-max"):
+            self.assertIn(word, main)
+        self.assertIn("skills/firm/team.md", main)
+        self.assertTrue(os.path.isfile(ROOT + "/skills/firm/team.md"))
+        self.assertTrue(os.path.isfile(ROOT + "/skills/firm-max/SKILL.md"))
+        self.hook("prompt", prompt="/firm max go")
+        self.hook("pre", tool_name="Skill", tool_input={"skill": "the-firm:firm-max"})
+        self.assertIn('"ask"', self.push())
+
     def test_unreadable_command_asks(self):
         self.hook("prompt", prompt="/firm go")
         self.assertIn('"ask"', self.hook("pre", tool_name="Bash", tool_input={"command": "$(" * 5000}))

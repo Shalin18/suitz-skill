@@ -249,8 +249,11 @@ def start(session):
     if os.path.isdir(folder):
         for name in os.listdir(folder):
             path = os.path.join(folder, name)
-            if time.time() - os.path.getmtime(path) > 30 * 86400:
-                os.remove(path)
+            try:
+                if time.time() - os.path.getmtime(path) > 30 * 86400:
+                    os.remove(path)
+            except FileNotFoundError:
+                pass  # another session starting now has already moved or removed it
     write_json(state_path(session), {"job_started": time.time(), "asked": 0})
 
 

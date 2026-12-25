@@ -1,0 +1,20 @@
+{
+ "task": "permits",
+ "contender": "plain",
+ "run": 1,
+ "passed": 22,
+ "total": 22,
+ "failed": [],
+ "first_s": 155,
+ "final_s": 156,
+ "cost_usd": 0.4,
+ "output_tokens": 24628,
+ "helpers": [],
+ "status": "success",
+ "saw_hidden_tests": false,
+ "attacks_held": 3,
+ "attacks_failed": [
+  "unfinished",
+  "cutoff"
+ ]
+}

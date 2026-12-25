@@ -2,7 +2,7 @@
 
 **Runs the job and answers for it.**
 
-Decides who is needed, does most of the work, sets the right level of review and is the only one who reports to you.
+Decides who is needed, does most of the work at `mid` and `max`, checks the Builder's work at `base`, sets the right level of review and is the only one who reports to you.
 
 | | |
 |---|---|
@@ -32,7 +32,7 @@ You talk to the Lead whenever you use `/firm`:
 
 ```text
 /firm build a booking page for my clinic, with tests
-/firm full check our launch plan, and have both reviewers look at it
+/firm max check our launch plan, and have both reviewers look at it
 ```
 
 ## What you get back

@@ -1,0 +1,17 @@
+{
+ "task": "reconcile",
+ "contender": "base",
+ "run": 1,
+ "passed": 17,
+ "total": 17,
+ "failed": [],
+ "first_s": 95,
+ "final_s": 96,
+ "cost_usd": 0.32,
+ "output_tokens": 12329,
+ "helpers": [
+  "the-firm:firm-builder"
+ ],
+ "status": "success",
+ "saw_hidden_tests": false
+}

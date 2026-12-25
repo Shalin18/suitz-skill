@@ -1,0 +1,15 @@
+{
+ "task": "microgrid",
+ "contender": "plain",
+ "run": 1,
+ "passed": 16,
+ "total": 16,
+ "failed": [],
+ "first_s": 665,
+ "final_s": 666,
+ "cost_usd": 1.22,
+ "output_tokens": 36770,
+ "helpers": [],
+ "status": "success",
+ "saw_hidden_tests": false
+}

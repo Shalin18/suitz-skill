@@ -1,0 +1,15 @@
+{
+ "task": "queue",
+ "contender": "quick",
+ "run": 2,
+ "passed": 18,
+ "total": 18,
+ "failed": [],
+ "first_s": 176,
+ "final_s": 178,
+ "cost_usd": 0.7,
+ "output_tokens": 20143,
+ "helpers": [],
+ "status": "success",
+ "saw_hidden_tests": false
+}
