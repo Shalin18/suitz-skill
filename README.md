@@ -14,7 +14,7 @@ You need Claude Code 2.1.275 or later, and Python 3.8 or later as `python3`. In 
 
 Start a new session, then type `/firm` and your task. If another skill uses that name, type `/the-firm:firm`.
 
-To update, run `claude plugin marketplace update the-firm`, then `claude plugin update the-firm@the-firm` in your terminal. To uninstall, run `claude plugin uninstall the-firm@the-firm`. Your saved settings stay in `~/.claude/the-firm/`, and agents you added stay in `~/.claude/agents/the-firm/`, until you delete those folders.
+To update, run `claude plugin marketplace update the-firm`, then `claude plugin update the-firm@the-firm` in your terminal. Then run `/reload-plugins` in each Claude Code session that is already open, or start a new one: an open session keeps the version it started with. If `/firm` does not suggest `[base|mid|max]`, that session is still on an old version. To uninstall, run `claude plugin uninstall the-firm@the-firm`. Your saved settings stay in `~/.claude/the-firm/`, and agents you added stay in `~/.claude/agents/the-firm/`, until you delete those folders.
 
 ## Use
 
@@ -32,7 +32,7 @@ To update, run `claude plugin marketplace update the-firm`, then `claude plugin 
 | `/firm mid`, or just `/firm` | The Lead does most of the work and brings in the people and reviews that the risk calls for. The Security Reviewer (Samantha) checks all security work | Logins, payments, uploads, and anything others rely on |
 | `/firm max` | The Lead works at high effort and picks from the whole team. Both reviewers check the result, and fixes go back to them for up to three rounds | Work where a mistake would be very expensive |
 
-The old names still work: `quick` means `base`, and `full` means `max`. Each level sets the Lead's [effort](https://code.claude.com/docs/en/model-config#adjust-effort-level) for that turn, whatever your session uses.
+Each level sets the Lead's [effort](https://code.claude.com/docs/en/model-config#adjust-effort-level) for that turn, whatever your session uses.
 
 The Firm stays on for later tasks in the session. You can also set limits in plain words, such as "use one subagent at most" or "skip the review".
 

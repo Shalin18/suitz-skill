@@ -1,6 +1,6 @@
 ---
 name: firm-max
-description: The top level of The Firm. Only for the Lead to load after the user types /firm max or /firm full.
+description: The top level of The Firm. Only for the Lead to load after the user types /firm max.
 user-invocable: false
 effort: high
 ---

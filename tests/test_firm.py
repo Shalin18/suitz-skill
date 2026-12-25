@@ -267,6 +267,7 @@ class Hooks(unittest.TestCase):
             main = f.read()
         for word in ("`base`", "`mid`", "`max`", "`quick`", "`medium`", "`full`", "the-firm:firm-max"):
             self.assertIn(word, main)
+        self.assertIn('argument-hint: "[base|mid|max] [task]"', main)
         self.assertIn("skills/firm/team.md", main)
         self.assertTrue(os.path.isfile(ROOT + "/skills/firm/team.md"))
         self.assertTrue(os.path.isfile(ROOT + "/skills/firm-max/SKILL.md"))
